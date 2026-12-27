@@ -92,9 +92,15 @@ flutter run -d windows
    antes) e para **resetar todos os aprendizados** (nao existe comando so
    para a borboleta - este reseta borboleta, marcha lenta, mistura e
    couplemetro juntos).
-7. **Relatorio:** texto com todos os comandos e respostas da sessao,
-   pronto para salvar e mandar - mostra tambem o caminho do log
-   automatico em arquivo (ver abaixo).
+7. **Relatorio:** mostra as falhas encontradas em cada central visitada
+   nesta sessao (codigo, descricao, fonte), o caminho do log automatico
+   com um botao para abrir o arquivo (ver abaixo), e um botao para
+   **extrair um relatorio** em texto com os codigos e as informacoes de
+   cada um - pronto para pesquisar ou levar a uma oficina.
+8. **Relatorios anteriores:** na tela inicial, antes de conectar, um
+   atalho lista todos os relatorios ja extraidos (do mais novo para o
+   mais antigo) - da pra abrir qualquer um sem precisar conectar no
+   carro de novo.
 
 A sessao de diagnostico so e reaberta quando troca de central ou passa
 muito tempo sem comando - reabrir sessao a toa entre dois comandos na
@@ -106,9 +112,10 @@ mesma central reseta o estado de rotinas em andamento (ver
 Toda sessao grava, em tempo real, cada comando e resposta numa subpasta
 `logs` dentro da pasta onde o `.exe` esta rodando
 (`logs/sessao_AAAAMMDD_HHMMSS.log`) - sobrevive a queda de conexao ou
-travamento do app, para analisar depois. Nao depende de lembrar de
-apertar "Salvar relatorio". O relatorio manual ("Salvar relatorio em
-arquivo") tambem grava numa subpasta `relatorios` no mesmo lugar.
+travamento do app, para analisar depois. Nao depende de nenhuma acao do
+usuario. O relatorio extraido pela tela de Relatorio ("Extrair
+relatorio") grava numa subpasta `relatorios` no mesmo lugar, e fica
+disponivel depois pela tela "Relatorios anteriores".
 
 Isso e de proposito: a pasta "Documentos" do Windows costuma estar
 redirecionada para o OneDrive, o que sincronizaria o log para a nuvem
@@ -156,8 +163,9 @@ ser editado ali sem recompilar o aplicativo (o caminho exato aparece em
 ## Arquitetura
 
 ```
-packages/obd_protocol/   Protocolo (ELM327, ISO-TP/CAN, KWP2000, DTC) -
-                          pacote Dart puro, sem Flutter, testado sozinho.
+packages/obd_protocol/   Protocolo (ELM327, CAN multi-quadro via texto do
+                          adaptador, KWP2000, DTC) - pacote Dart puro, sem
+                          Flutter, testado sozinho.
 lib/security/             Trava de seguranca: lista de permitidos e niveis.
 lib/catalog/              Catalogo fixo do X84 (centrais + codigos), com fonte.
 lib/connection/           Conexao: porta COM/Bluetooth classico e simulador,

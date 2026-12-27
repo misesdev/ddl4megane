@@ -544,6 +544,44 @@ Teste real no carro (log colado pelo usuario) mostrou 3 problemas:
    subpasta `logs`/`relatorios` dentro da pasta onde o `.exe` esta
    rodando (`Platform.resolvedExecutable`), e so cai de volta para
    "Documentos" se essa pasta nao puder ser escrita (ex: instalado em
-   "Program Files"). Usado por `SessionFileLogger` e `ReportWriter`.
-   Testado em `test/logging/session_file_logger_test.dart` (grava na
-   pasta de instalacao; cai para Documentos se ela nao for gravavel).
+   "Program Files"). Usado por `SessionFileLogger` e, mais tarde,
+   `FindingsReportWriter` (ver secao 15). Testado em
+   `test/logging/session_file_logger_test.dart` (grava na pasta de
+   instalacao; cai para Documentos se ela nao for gravavel).
+
+## 15. Redesenho da tela de Relatorio + historico de relatorios
+
+Revisao de design pedida pelo usuario encontrou um bug real de layout: o
+dialogo de confirmacao (`confirmAction()`,
+`lib/screens/widgets/confirm_action_dialog.dart`) tinha o botao
+"Cancelar" aparecendo pequeno e sobreposto ao botao de confirmar. Causa:
+o tema global (`app_theme.dart`, `filledButtonTheme`) define
+`minimumSize: Size.fromHeight(52)` para todo `FilledButton` - o que e
+`Size(double.infinity, 52)`. Isso e certo nos botoes de tela (ficam
+dentro de uma `Column` com `stretch`), mas dentro do `actions` de um
+`AlertDialog` (sem stretch) um filho pedindo largura infinita espreme o
+botao vizinho. Corrigido estilizando os dois botoes do dialogo
+localmente, com `minimumSize` finito - o tema global nao mudou.
+
+Aproveitando a revisao, a tela de Relatorio deixou de despejar o texto
+bruto do log inteiro (isso sobrecarregava a tela e duplicava o que ja
+fica gravado, comando a comando, no arquivo de log). Agora mostra:
+
+1. O caminho do log desta sessao + botao para abrir o arquivo
+   (`url_launcher`, `Uri.file(path)` - abre com o programa padrao do
+   Windows).
+2. As falhas encontradas em cada central visitada nesta sessao -
+   `DiagnosticService.ultimosResultadosPorCentral`, um mapa atualizado a
+   cada `readDtc()` (sucesso ou erro), consultado sem precisar ler a
+   central de novo.
+3. Um botao "Extrair relatorio" (`FindingsReportWriter`, substitui o
+   antigo `ReportWriter` que so duplicava o log bruto): salva um `.txt`
+   em `relatorios/relatorio_AAAAMMDD_HHMMSS.txt` com uma secao por
+   central e, para cada codigo, descricao/fonte/observacao do catalogo -
+   pensado para pesquisar ou levar a uma oficina.
+
+Novo: tela "Relatorios anteriores" (`ReportHistoryScreen`,
+`lib/logging/report_history.dart` lista os arquivos), acessivel direto
+da tela inicial (antes de conectar) - mostra os relatorios extraidos do
+mais novo para o mais antigo (ordenado pelo proprio nome do arquivo, que
+ja tem o timestamp) e abre qualquer um sem precisar conectar no carro.

@@ -157,6 +157,37 @@ void main() {
     });
   });
 
+  group('ultimosResultadosPorCentral (achados por modulo, para a tela de Relatorio)', () {
+    test('comeca vazio e acumula um resultado por central lida', () async {
+      final service = buildService(SimulatorScenario.tudoNormal);
+      expect(service.ultimosResultadosPorCentral, isEmpty);
+
+      final motor = catalog.buscarCentral('Motor')!;
+      await service.readDtc(motor);
+      expect(service.ultimosResultadosPorCentral.keys, ['Motor']);
+      expect(service.ultimosResultadosPorCentral['Motor']!.findings, isNotEmpty);
+
+      final painel = catalog.buscarCentral('Painel')!;
+      await service.readDtc(painel);
+      expect(service.ultimosResultadosPorCentral.keys, containsAll(['Motor', 'Painel']));
+    });
+
+    test('guarda tambem o resultado de erro quando a leitura falha', () async {
+      final service = buildService(SimulatorScenario.cloneComLimitacoes);
+      final eps = catalog.buscarCentral('EPS')!;
+      await service.readDtc(eps);
+      expect(service.ultimosResultadosPorCentral['EPS']!.sucesso, isFalse);
+    });
+
+    test('um novo readDtc substitui o resultado anterior da mesma central', () async {
+      final service = buildService(SimulatorScenario.tudoNormal);
+      final motor = catalog.buscarCentral('Motor')!;
+      await service.readDtc(motor);
+      await service.readDtc(motor);
+      expect(service.ultimosResultadosPorCentral.length, 1);
+    });
+  });
+
   group('apagar codigos', () {
     test('apaga os codigos do motor com sucesso pelo simulador', () async {
       final service = buildService(SimulatorScenario.tudoNormal);

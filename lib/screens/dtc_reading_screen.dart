@@ -9,6 +9,8 @@ import 'motor_live_data_screen.dart';
 import 'report_screen.dart';
 import 'widgets/confirm_action_dialog.dart';
 import 'widgets/disconnect_action.dart';
+import 'widgets/dtc_findings_list.dart';
+import 'widgets/result_dialog.dart';
 
 /// Quarta tela: le os codigos de falha de uma central, mostrando a
 /// descricao do catalogo (ou "sem descricao") ao lado da resposta bruta.
@@ -44,32 +46,7 @@ class _DtcReadingScreenState extends State<DtcReadingScreen> {
 
   void _mostrarResultado(String titulo, {required bool sucesso, required String detalhe, required String rawResponse}) {
     if (!mounted) return;
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(sucesso ? Icons.check_circle : Icons.error, color: sucesso ? StatusColors.ok : StatusColors.erro),
-            const SizedBox(width: 8),
-            Expanded(child: Text(titulo)),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(detalhe),
-              if (rawResponse.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text('Resposta bruta: $rawResponse', style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ],
-          ),
-        ),
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-      ),
-    );
+    showResultDialog(context, titulo: titulo, sucesso: sucesso, detalhe: detalhe, rawResponse: rawResponse);
   }
 
   Future<void> _verIdentificacao() async {
@@ -184,7 +161,7 @@ class _DtcReadingScreenState extends State<DtcReadingScreen> {
             tooltip: 'Ver relatorio',
             icon: const Icon(Icons.description_outlined),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath, service: widget.service)),
+              MaterialPageRoute(builder: (_) => ReportScreen(logFilePath: widget.service.logFilePath, service: widget.service)),
             ),
           ),
           DisconnectAction(service: widget.service),
@@ -286,56 +263,9 @@ class _DtcReadingScreenState extends State<DtcReadingScreen> {
   }
 
   Widget _buildSucesso(BuildContext context, DtcReadResult result) {
-    if (result.findings.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              const Icon(Icons.check_circle, color: StatusColors.ok),
-              const SizedBox(width: 8),
-              const Expanded(child: Text('Nenhum codigo de falha encontrado nesta central.')),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      children: result.findings.map((f) => _buildFindingCard(context, f)).toList(),
-    );
-  }
-
-  Widget _buildFindingCard(BuildContext context, DtcFinding f) {
-    final catalogo = f.catalogo;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(f.entry.code.code, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 4),
-            Text(
-              catalogo?.descricao ?? 'Sem descricao confirmada para este codigo.',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            if (catalogo != null && catalogo.fonte != null) ...[
-              const SizedBox(height: 4),
-              Text('Fonte: ${catalogo.fonte}', style: Theme.of(context).textTheme.bodySmall),
-            ],
-            if (catalogo?.observacao != null) ...[
-              const SizedBox(height: 4),
-              Text(catalogo!.observacao!, style: Theme.of(context).textTheme.bodySmall),
-            ],
-            const Divider(height: 24),
-            Text(
-              'Byte de status bruto: 0x${f.entry.statusByte.toRadixString(16).padLeft(2, '0').toUpperCase()}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
-      ),
+    return DtcFindingsList(
+      findings: result.findings,
+      emptyMessage: 'Nenhum codigo de falha encontrado nesta central.',
     );
   }
 }

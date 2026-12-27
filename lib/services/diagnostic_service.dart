@@ -49,6 +49,13 @@ class DiagnosticService {
   DateTime? _lastExchangeAt;
   static const Duration _sessionAssumedValidFor = Duration(seconds: 4);
 
+  /// Ultimo resultado de leitura de codigos (sucesso ou erro) de cada
+  /// central visitada nesta sessao, indexado pelo id da central - usado
+  /// pela tela de Relatorio para mostrar as falhas encontradas em cada
+  /// modulo sem precisar ler a central de novo.
+  final Map<String, DtcReadResult> _ultimosResultadosPorCentral = {};
+  Map<String, DtcReadResult> get ultimosResultadosPorCentral => Map.unmodifiable(_ultimosResultadosPorCentral);
+
   /// Libera a conexao de verdade (porta serial, etc). Chame ao
   /// desconectar - sem isso, a porta pode continuar "ocupada" para o
   /// sistema e a proxima tentativa de conectar falha.
@@ -143,14 +150,18 @@ class DiagnosticService {
     );
 
     if (!result.sucesso) {
-      return DtcReadResult(central: central, findings: const [], rawResponse: result.rawResponse, erro: result.erro);
+      final falha = DtcReadResult(central: central, findings: const [], rawResponse: result.rawResponse, erro: result.erro);
+      _ultimosResultadosPorCentral[central.id] = falha;
+      return falha;
     }
 
     final entries = parseReadDtcResponseData(result.data);
     final findings = entries
         .map((e) => DtcFinding(entry: e, catalogo: catalog.buscarCodigo(e.code.code, central: central.id)))
         .toList();
-    return DtcReadResult(central: central, findings: findings, rawResponse: result.rawResponse, erro: null);
+    final sucesso = DtcReadResult(central: central, findings: findings, rawResponse: result.rawResponse, erro: null);
+    _ultimosResultadosPorCentral[central.id] = sucesso;
+    return sucesso;
   }
 
   /// Apaga todos os codigos de falha guardados numa central

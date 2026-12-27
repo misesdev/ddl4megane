@@ -8,6 +8,7 @@ import 'report_screen.dart';
 import 'widgets/confirm_action_dialog.dart';
 import 'widgets/disconnect_action.dart';
 import 'widgets/live_frame_view.dart';
+import 'widgets/result_dialog.dart';
 
 /// Tela dedicada da direcao eletrica (EPS): ao abrir, le o quadro de
 /// dados ao vivo da central (`21 01`) - so leitura, nunca dispara a
@@ -81,26 +82,16 @@ class _EpsCalibrationScreenState extends State<EpsCalibrationScreen> {
     await _atualizar();
     if (!mounted) return;
 
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(result.sucesso ? Icons.check_circle : Icons.error, color: result.sucesso ? StatusColors.ok : StatusColors.erro),
-            const SizedBox(width: 8),
-            const Expanded(child: Text('Resultado da calibracao')),
-          ],
-        ),
-        content: Text(
-          result.sucesso
-              ? '${result.status?.rotulo ?? 'Sem status.'}\n\n'
-                  'Nao esqueca os passos 3 e 4: desligue a ignicao, espere 15 segundos, ligue de novo e gire o '
-                  'volante ate as duas batentes antes de considerar terminado.\n\n'
-                  'Os dados ao vivo foram atualizados abaixo.'
-              : result.erro ?? 'Erro desconhecido.',
-        ),
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-      ),
+    showResultDialog(
+      context,
+      titulo: 'Resultado da calibracao',
+      sucesso: result.sucesso,
+      detalhe: result.sucesso
+          ? '${result.status?.rotulo ?? 'Sem status.'}\n\n'
+              'Nao esqueca os passos 3 e 4: desligue a ignicao, espere 15 segundos, ligue de novo e gire o '
+              'volante ate as duas batentes antes de considerar terminado.\n\n'
+              'Os dados ao vivo foram atualizados abaixo.'
+          : result.erro ?? 'Erro desconhecido.',
     );
   }
 
@@ -120,7 +111,7 @@ class _EpsCalibrationScreenState extends State<EpsCalibrationScreen> {
             tooltip: 'Ver relatorio',
             icon: const Icon(Icons.description_outlined),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath, service: widget.service)),
+              MaterialPageRoute(builder: (_) => ReportScreen(logFilePath: widget.service.logFilePath, service: widget.service)),
             ),
           ),
           DisconnectAction(service: widget.service),

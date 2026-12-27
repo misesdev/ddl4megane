@@ -13,6 +13,7 @@ import '../logging/exchange_log.dart';
 import '../logging/session_file_logger.dart';
 import '../services/diagnostic_service.dart';
 import 'adapter_test_screen.dart';
+import 'report_history_screen.dart';
 
 enum _ConnectionMode { simulador, serial }
 
@@ -188,6 +189,14 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                     )
                   : const Icon(Icons.link),
               label: Text(_conectando ? 'Conectando...' : 'Conectar'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ReportHistoryScreen()),
+              ),
+              icon: const Icon(Icons.history),
+              label: const Text('Ver relatorios anteriores'),
             ),
           ],
         ),

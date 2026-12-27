@@ -63,7 +63,7 @@ class _MotorContextScreenState extends State<MotorContextScreen> {
             tooltip: 'Ver relatorio',
             icon: const Icon(Icons.description_outlined),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath, service: widget.service)),
+              MaterialPageRoute(builder: (_) => ReportScreen(logFilePath: widget.service.logFilePath, service: widget.service)),
             ),
           ),
           DisconnectAction(service: widget.service),
