@@ -1,0 +1,164 @@
+{
+  "versaoCatalogo": 1,
+  "veiculo": {
+    "modelo": "Renault Megane II Sedan Dynamique",
+    "plataforma": "X84",
+    "motor": "K4M 1.6 16V Hi-Flex",
+    "anoModelo": "2010/2011",
+    "pais": "Brasil"
+  },
+  "centrais": [
+    {
+      "id": "Motor",
+      "nome": "Motor (injecao eletronica)",
+      "enderecoEnvio": "7E0",
+      "enderecoResposta": "7E8",
+      "enderecoFuncional": "7A",
+      "sessaoAbertura": "10C0",
+      "fonte": "DDT4ALL ecu.zip: S3000_AD_CAN_3_X84_FLEXFUEL.json / S3000_AD_CAN_4_X84_FLEXFUEL.json (campo obd.send_id/recv_id/funcaddr); 7E0/7E8 tambem confirmado pelo usuario como padrao ISO 15765-4",
+      "observacao": null
+    },
+    {
+      "id": "EPS",
+      "nome": "Direcao eletrica assistida",
+      "enderecoEnvio": "742",
+      "enderecoResposta": "762",
+      "enderecoFuncional": "04",
+      "sessaoAbertura": "10C0",
+      "fonte": "DDT4ALL ecu.zip: DAE_X84_Serie_V1.json (campo obd.send_id/recv_id/funcaddr)",
+      "observacao": "Teste anterior com o DDT4ALL no Windows usando esta mesma central devolveu WRONG RESPONSE ao pedido 17FF00 apos abrir sessao 10C0. Causa nao confirmada (pode ser o adaptador clone, nao a central). O arquivo de origem tambem lista as sessoes 1081, 1086 e 10FA, que nao entram nesta etapa (lista de permitidos so inclui 10C0)."
+    },
+    {
+      "id": "Airbag",
+      "nome": "Airbag",
+      "enderecoEnvio": "752",
+      "enderecoResposta": "772",
+      "enderecoFuncional": "2C",
+      "sessaoAbertura": "10C0",
+      "fonte": "DDT4ALL ecu.zip: ACU4_X84_MK2.json (campo obd.send_id/recv_id/funcaddr/protocol)",
+      "observacao": "O arquivo de origem traz \"baudrate\": 10400, mas o proprio codigo do DDT4ALL (ecu_file.py) trata isso como valor-sentinela de velocidade de barramento CAN desconhecida, nao como taxa serial de linha K. A velocidade real (500 kbps ou 250 kbps) e sondada automaticamente."
+    },
+    {
+      "id": "Painel",
+      "nome": "Quadro de instrumentos / BSI (UCH)",
+      "enderecoEnvio": "745",
+      "enderecoResposta": "765",
+      "enderecoFuncional": "26",
+      "sessaoAbertura": "10C0",
+      "fonte": "DDT4ALL ecu.zip: UCH_84_J84_05_00.json / UCH_84P2_85_V9_3.json (campo obd.send_id/recv_id/funcaddr)",
+      "observacao": null
+    },
+    {
+      "id": "ArCondicionado",
+      "nome": "Ar-condicionado",
+      "enderecoEnvio": "744",
+      "enderecoResposta": "764",
+      "enderecoFuncional": "29",
+      "sessaoAbertura": "10C0",
+      "fonte": "DDT4ALL ecu.zip: Clim_X84_SERIE.json (campo obd.send_id/recv_id/funcaddr/protocol)",
+      "observacao": "Mesma observacao do Airbag: \"baudrate\": 10400 no arquivo original e um valor-sentinela de velocidade CAN desconhecida, nao linha K. Velocidade sondada automaticamente."
+    },
+    {
+      "id": "AbsEsp",
+      "nome": "ABS/ESP (freios)",
+      "enderecoEnvio": "740",
+      "enderecoResposta": "760",
+      "enderecoFuncional": "01",
+      "sessaoAbertura": "10C0",
+      "fonte": "DDT4ALL ecu.zip: Abs_X84_Bosch8.0_F05_V2.json / Esp_X84_Bosch8.0_F05_V2.json / Esp_X84_Phase_2_v4.json (campo obd.send_id/recv_id/funcaddr)",
+      "observacao": "ABS e ESP dividem o mesmo endereco nos arquivos do DDT4ALL (central Bosch 8.0 unica). Se o seu carro nao tiver ESP (opcional em alguns acabamentos do Dynamique), a central so nao responde - nao trava as outras."
+    },
+    {
+      "id": "USM",
+      "nome": "Gestao de bateria/alternador (UPC)",
+      "enderecoEnvio": "74D",
+      "enderecoResposta": "76D",
+      "enderecoFuncional": "27",
+      "sessaoAbertura": "10C0",
+      "fonte": "DDT4ALL ecu.zip: USM_X84_C5_45.json (campo obd.send_id/recv_id/funcaddr/funcname=UPC)",
+      "observacao": "Correcao: nesta etapa anterior, esta central foi rotulada por engano como \"vidros e alarme\". O conteudo real do arquivo (funcname \"UPC\", campos de tensao/corrente de alternador, regulagem por carga) e de gestao inteligente de bateria/alternador (tipo eco/Stop&Start), recurso tipicamente europeu - provavelmente ausente num Hi-Flex brasileiro 2010/2011. Mantida no catalogo so para tentativa de leitura; se nao responder, e esperado."
+    }
+  ],
+  "codigos": [
+    {
+      "codigo": "P0120",
+      "central": "Motor",
+      "descricao": "Potenciometro da borboleta, pista 1 (DF095)",
+      "fonte": "Manual Renault S3000",
+      "confirmado": true,
+      "observacao": "Manual S3000 e da mesma plataforma X84, mas nao cita a versao Hi-Flex."
+    },
+    {
+      "codigo": "P0638",
+      "central": "Motor",
+      "descricao": "Controle automatico da borboleta (DF079)",
+      "fonte": "Manual Renault S3000",
+      "confirmado": true,
+      "observacao": "Manual S3000 e da mesma plataforma X84, mas nao cita a versao Hi-Flex."
+    },
+    {
+      "codigo": "P0530",
+      "central": "Motor",
+      "descricao": "Sensor de pressao do ar-condicionado (DF049)",
+      "fonte": "Manual Renault S3000",
+      "confirmado": true,
+      "observacao": "Manual S3000 e da mesma plataforma X84, mas nao cita a versao Hi-Flex."
+    },
+    {
+      "codigo": "P0460",
+      "central": "Motor",
+      "descricao": "Nivel de combustivel (DF455)",
+      "fonte": "Manual Renault S3000",
+      "confirmado": true,
+      "observacao": "Manual S3000 e da mesma plataforma X84, mas nao cita a versao Hi-Flex."
+    },
+    {
+      "codigo": "P0500",
+      "central": "Motor",
+      "descricao": "Sinal de velocidade (DF091)",
+      "fonte": "Manual Renault S3000",
+      "confirmado": true,
+      "observacao": "Manual S3000 e da mesma plataforma X84, mas nao cita a versao Hi-Flex."
+    },
+    {
+      "codigo": "B1402",
+      "central": "Painel",
+      "descricao": "Circuito da boia do tanque (DF007)",
+      "fonte": "Manual Renault MR-366",
+      "confirmado": true,
+      "observacao": "Bruto no barramento: 9402."
+    },
+    {
+      "codigo": "C1602",
+      "central": "EPS",
+      "descricao": "Configuracao da central, calibracao nao feita (DF053)",
+      "fonte": "Manual Renault MR-366",
+      "confirmado": true,
+      "observacao": "Bruto no barramento: 5602."
+    },
+    {
+      "codigo": "B0001-1B",
+      "central": "Airbag",
+      "descricao": "Airbag do motorista, estagio 1, resistencia alta",
+      "fonte": "Definicao geral (SAE), nao Renault",
+      "confirmado": true,
+      "observacao": null
+    },
+    {
+      "codigo": "B0002-1B",
+      "central": "Airbag",
+      "descricao": "Airbag do motorista, estagio 2, resistencia alta",
+      "fonte": "Definicao geral (SAE), nao Renault",
+      "confirmado": true,
+      "observacao": null
+    },
+    {
+      "codigo": "B1102",
+      "central": "ArCondicionado",
+      "descricao": null,
+      "fonte": null,
+      "confirmado": false,
+      "observacao": "Sem fonte confirmada. Mostrar sempre como \"sem descricao\", nunca com palpite."
+    }
+  ]
+}

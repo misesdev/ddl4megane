@@ -1,0 +1,16 @@
+name: obd_protocol
+description: >
+  Camada de protocolo (ELM327, ISO-TP sobre CAN, KWP2000) para o diagnostico
+  do Renault Megane II (X84). Pacote Dart puro, sem dependencia do Flutter,
+  para poder ser testado sozinho.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
