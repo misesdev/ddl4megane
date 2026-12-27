@@ -1,6 +1,6 @@
-/// Camada de protocolo (ELM327, ISO-TP sobre CAN, KWP2000) usada pelo
-/// diagnostico do Renault Megane II (X84). Pacote Dart puro, sem
-/// dependencia do Flutter.
+/// Camada de protocolo (ELM327, CAN multi-quadro via texto do adaptador,
+/// KWP2000) usada pelo diagnostico do Renault Megane II (X84). Pacote
+/// Dart puro, sem dependencia do Flutter.
 library;
 
 export 'src/dtc/dtc_code.dart';
@@ -21,6 +21,5 @@ export 'src/frame/motor_context_frame.dart';
 export 'src/frame/motor_flex_frame.dart';
 export 'src/frame/motor_live_frame.dart';
 export 'src/identification/identification_info.dart';
-export 'src/isotp/iso_tp_frame.dart';
 export 'src/kwp/kwp_message.dart';
 export 'src/kwp/negative_response_codes.dart';

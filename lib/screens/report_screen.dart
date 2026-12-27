@@ -2,17 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logging/exchange_log.dart';
 import '../logging/report_writer.dart';
+import '../services/diagnostic_service.dart';
+import 'widgets/disconnect_action.dart';
 
 /// Quinta tela: o relatorio em texto da sessao inteira, para salvar e
 /// mandar.
 class ReportScreen extends StatefulWidget {
-  const ReportScreen({super.key, required this.log, this.logFilePath});
+  const ReportScreen({super.key, required this.log, this.logFilePath, this.service});
 
   final ExchangeLog log;
 
   /// Caminho do arquivo onde cada comando/resposta ja esta sendo gravado
   /// em tempo real desde que a conexao abriu (ver `SessionFileLogger`).
   final String? logFilePath;
+
+  /// So para mostrar o botao "Desconectar" - `null` so em teste/tela
+  /// isolada sem conexao de verdade.
+  final DiagnosticService? service;
 
   @override
   State<ReportScreen> createState() => _ReportScreenState();
@@ -37,7 +43,12 @@ class _ReportScreenState extends State<ReportScreen> {
   Widget build(BuildContext context) {
     final texto = widget.log.exportAsText(titulo: 'Relatorio de diagnostico - Megane II');
     return Scaffold(
-      appBar: AppBar(title: const Text('Relatorio')),
+      appBar: AppBar(
+        title: const Text('Relatorio'),
+        actions: [
+          if (widget.service != null) DisconnectAction(service: widget.service!),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [

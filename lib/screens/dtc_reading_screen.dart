@@ -8,6 +8,7 @@ import 'eps_calibration_screen.dart';
 import 'motor_live_data_screen.dart';
 import 'report_screen.dart';
 import 'widgets/confirm_action_dialog.dart';
+import 'widgets/disconnect_action.dart';
 
 /// Quarta tela: le os codigos de falha de uma central, mostrando a
 /// descricao do catalogo (ou "sem descricao") ao lado da resposta bruta.
@@ -183,9 +184,10 @@ class _DtcReadingScreenState extends State<DtcReadingScreen> {
             tooltip: 'Ver relatorio',
             icon: const Icon(Icons.description_outlined),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath)),
+              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath, service: widget.service)),
             ),
           ),
+          DisconnectAction(service: widget.service),
         ],
       ),
       body: SafeArea(

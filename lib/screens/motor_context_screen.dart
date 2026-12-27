@@ -4,6 +4,7 @@ import '../app_theme.dart';
 import '../services/diagnostic_models.dart';
 import '../services/diagnostic_service.dart';
 import 'report_screen.dart';
+import 'widgets/disconnect_action.dart';
 import 'widgets/live_frame_view.dart';
 
 /// Contexto da ultima falha do motor registrada ("freeze frame"
@@ -62,9 +63,10 @@ class _MotorContextScreenState extends State<MotorContextScreen> {
             tooltip: 'Ver relatorio',
             icon: const Icon(Icons.description_outlined),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath)),
+              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath, service: widget.service)),
             ),
           ),
+          DisconnectAction(service: widget.service),
         ],
       ),
       body: SafeArea(

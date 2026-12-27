@@ -6,6 +6,7 @@ import '../services/diagnostic_models.dart';
 import '../services/diagnostic_service.dart';
 import 'report_screen.dart';
 import 'widgets/confirm_action_dialog.dart';
+import 'widgets/disconnect_action.dart';
 import 'widgets/live_frame_view.dart';
 
 /// Tela dedicada da direcao eletrica (EPS): ao abrir, le o quadro de
@@ -119,9 +120,10 @@ class _EpsCalibrationScreenState extends State<EpsCalibrationScreen> {
             tooltip: 'Ver relatorio',
             icon: const Icon(Icons.description_outlined),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath)),
+              MaterialPageRoute(builder: (_) => ReportScreen(log: widget.service.log, logFilePath: widget.service.logFilePath, service: widget.service)),
             ),
           ),
+          DisconnectAction(service: widget.service),
         ],
       ),
       body: SafeArea(
