@@ -416,4 +416,14 @@ void main() {
       expect(result.sucesso, isTrue, reason: result.erro);
     });
   });
+
+  group('candidatos experimentais de leitura de DTC do Airbag', () {
+    test('passa pela trava e chega ao transporte (simulador nao reconhece, mas nao trava)', () async {
+      final service = buildService(SimulatorScenario.tudoNormal);
+      for (final c in DiagnosticService.kAirbagDtcReadCandidates) {
+        final result = await service.tryAirbagDtcReadCandidate(c.$1);
+        expect(result.sucesso, isFalse, reason: 'simulador nao implementa ${c.$1}, so o carro real poderia aceitar');
+      }
+    });
+  });
 }
