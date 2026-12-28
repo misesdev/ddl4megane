@@ -585,3 +585,39 @@ Novo: tela "Relatorios anteriores" (`ReportHistoryScreen`,
 da tela inicial (antes de conectar) - mostra os relatorios extraidos do
 mais novo para o mais antigo (ordenado pelo proprio nome do arquivo, que
 ja tem o timestamp) e abre qualquer um sem precisar conectar no carro.
+
+## 16. Investigacao: dados ao vivo do ar-condicionado "nao mudam"
+
+Usuario relatou que a tela do ar-condicionado parecia travada: pressao
+nao aparecia, ligar o ventilador da cabine nao mudava nada, compressor
+sempre "Desligado" mesmo acoplando. Investigacao contra a referencia do
+DDT4ALL (`Clim_X84_SERIE.json`, a unica variante especifica do X84 -
+nao existe `_MK2`/`_B_C` para esta central como existe para o airbag)
+confirmou que **todo campo decodificado em `ac_live_frame.dart` bate
+exatamente** com `firstbyte`/`bitoffset`/formula do arquivo de origem:
+`Temperatura da agua/evaporador/externa/interna`, `Sensor de
+insolacao`, `Tensao da bateria`, `Velocidade`, `Compressor` (`firstByte
+6, bitOffset 2, bitsCount 2`), `Demanda de ar-condicionado` (`firstByte
+17, bitOffset 1`), `Ventilador do habitaculo` (`firstByte 21, bitOffset
+0, bitsCount 2`) e `Recirculacao de ar` (`firstByte 21, bitOffset 2`) -
+nenhum erro de posicao/formula encontrado.
+
+Conferindo o log colado pelo usuario byte a byte: `Recirculacao de ar`
+de fato mudou de estado entre duas leituras (prova que a decodificacao
+funciona) - mas `Compressor`, `Ventilador do habitaculo` e `Demanda de
+ar-condicionado` ficaram em "Desligado"/0 em **todas** as leituras do
+log, o que e internamente consistente (sem pedido de AC, sem comando de
+compressor) e bate com a propria descricao do usuario de ter ligado so
+o ventilador da cabine, nao o botao de AC. Nao foi encontrado bug de
+decodificacao para corrigir com confianca - forcar uma mudanca de
+bit/formula sem fonte confirmada violaria a regra do projeto de nunca
+adivinhar o significado de um bit.
+
+Como melhoria concreta (em vez de uma correcao nao confirmada): toda
+`LiveFrameSection` agora mostra a resposta bruta embaixo dos campos
+decodificados, mesmo em caso de sucesso (antes so aparecia em erro) -
+`lib/screens/widgets/live_frame_section.dart`. Isso deixa qualquer
+usuario comparar o byte bruto contra o campo decodificado direto na
+tela, sem precisar abrir o log, em um proximo teste real (ex: tocar
+"Atualizar" no exato instante em que o compressor acopla ouvindo o
+clique).

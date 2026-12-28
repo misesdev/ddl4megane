@@ -5,7 +5,10 @@ import '../../services/diagnostic_models.dart';
 import 'live_frame_view.dart';
 
 /// Uma secao com titulo dentro de uma tela de dados ao vivo: mostra erro
-/// (com a resposta bruta) ou a lista de leituras decodificadas.
+/// (com a resposta bruta) ou a lista de leituras decodificadas - sempre
+/// com a resposta bruta visivel embaixo, mesmo no sucesso, para dar pra
+/// conferir os bytes reais contra o campo decodificado direto na tela,
+/// sem precisar abrir o arquivo de log.
 class LiveFrameSection extends StatelessWidget {
   const LiveFrameSection({super.key, required this.titulo, required this.resultado});
 
@@ -39,8 +42,14 @@ class LiveFrameSection extends StatelessWidget {
                   ],
                 ),
               )
-            else
+            else ...[
               LiveFrameView(leituras: resultado.leituras),
+              const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text('Resposta bruta: ${resultado.rawResponse}', style: Theme.of(context).textTheme.bodySmall),
+              ),
+            ],
           ],
         ),
       ),

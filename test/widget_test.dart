@@ -167,7 +167,9 @@ void main() {
     await tester.tap(find.byTooltip('Dados ao vivo do ar-condicionado'));
     await tester.pumpAndSettle();
     expect(find.text('Ar-condicionado - dados ao vivo'), findsOneWidget);
-    expect(find.text('Compressor'), findsOneWidget);
+    final compressorField = find.text('Compressor');
+    await tester.scrollUntilVisible(compressorField, 300);
+    expect(compressorField, findsOneWidget);
     expect(find.text('Desligado'), findsWidgets);
   });
 }
