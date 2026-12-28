@@ -537,6 +537,28 @@ Teste real no carro (log colado pelo usuario) mostrou 3 problemas:
    (nao documentada em nenhuma fonte disponivel), nao um comando errado
    da nossa parte. Nao ha fix de codigo a fazer aqui sem inventar um
    comando sem fonte, o que vai contra a regra do projeto.
+
+   **Atualizacao 2:** o usuario confirmou que outra ferramenta consegue
+   ler os codigos desta central no mesmo carro - nao e limitacao de
+   hardware, so falta achar o comando certo. Testados no carro real, via
+   uma tela experimental (depois removida): os outros dois servicos
+   KWP2000/ISO 14230-3 publicos para o mesmo proposito, `0x13`
+   (`ReadDiagnosticTroubleCodes`) e `0x18`
+   (`ReadDiagnosticTroubleCodesByStatus`, variando o PID `02`/`03` e o
+   formato curto) - fonte: enum `KwpCommand` do crate publico
+   `automotive_diag` (https://github.com/oxibus/automotive_diag). Os 5
+   candidatos testados (`13`, `13FF00`, `1802FF00`, `1803FF00`,
+   `18FF00`) devolveram `7F 13 11`/`7F 18 11` (servico nao suportado),
+   igual ao `0x17` - ou seja, **nenhum dos tres servicos genericos de
+   leitura de DTC do KWP2000 funciona nesta central**. Isso aponta para
+   a leitura de falhas do Airbag sendo feita por um caminho totalmente
+   diferente nesta ferramenta externa (provavelmente `0x21`
+   ReadDataByLocalIdentifier com um identificador especifico, no mesmo
+   estilo dos outros dados desta central, em vez de um dos 3 servicos
+   padrao de DTC) - precisa descobrir esse identificador antes de
+   tentar de novo (ex: capturar o trafego CAN da ferramenta que funciona
+   enquanto ela le os codigos). Sem essa informacao, nao ha candidato
+   novo com fonte minimamente plausivel para testar.
 3. **O log automatico ia parar na pasta "Documentos" redirecionada para
    o OneDrive pelo Windows**, sincronizando o arquivo para a nuvem sem
    o usuario pedir. Corrigido: `resolveWritableDirectory()`
