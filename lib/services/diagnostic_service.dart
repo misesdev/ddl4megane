@@ -164,36 +164,6 @@ class DiagnosticService {
     return sucesso;
   }
 
-  /// Candidatos EXPERIMENTAIS para leitura de codigos do Airbag - o
-  /// pedido padrao `17 FF 00` devolve "servico nao suportado" so nesta
-  /// central (ver docs/protocolo.md, secao 14). Servicos KWP2000/ISO
-  /// 14230-3 publicos para o mesmo proposito, ainda nao confirmados para
-  /// esta central - usados so pela tela de diagnostico experimental.
-  static const List<(String hex, String descricao)> kAirbagDtcReadCandidates = [
-    ('13', 'ReadDiagnosticTroubleCodes (0x13), sem parametro'),
-    ('13FF00', 'ReadDiagnosticTroubleCodes (0x13), sentinela FF00'),
-    ('1802FF00', 'ReadDiagnosticTroubleCodesByStatus (0x18), PID 02 "Stored DTC"'),
-    ('1803FF00', 'ReadDiagnosticTroubleCodesByStatus (0x18), PID 03 "Supported DTC"'),
-    ('18FF00', 'ReadDiagnosticTroubleCodesByStatus (0x18), formato curto'),
-  ];
-
-  /// Tenta um dos [kAirbagDtcReadCandidates] contra a central Airbag -
-  /// so leitura, nunca grava nada. Devolve o resultado cru (sem tentar
-  /// decodificar como se fosse o formato do `17 FF 00`, que pode nao se
-  /// aplicar a outro servico) para o usuario comparar manualmente.
-  Future<RoutineResult> tryAirbagDtcReadCandidate(String commandHex) {
-    final airbag = catalog.buscarCentral('Airbag');
-    if (airbag == null) {
-      return Future.value(const RoutineResult(sucesso: false, rawResponse: '', data: [], erro: 'Central Airbag nao esta no catalogo.'));
-    }
-    return _runCommand(
-      central: airbag,
-      commandHex: commandHex,
-      level: DiagnosticLevel.ler,
-      acaoLabel: 'testar leitura alternativa Airbag ($commandHex)',
-    );
-  }
-
   /// Apaga todos os codigos de falha guardados numa central
   /// (ClearDiagnosticInformation, grupo "todos" - `14 FF 00`, confirmado
   /// em 4 arquivos diferentes do DDT4ALL, ver docs/protocolo.md).

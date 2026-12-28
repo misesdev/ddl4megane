@@ -97,15 +97,6 @@ void main() {
     });
   });
 
-  group('candidatos experimentais de leitura de DTC do Airbag', () {
-    for (final cmd in ['13', '13FF00', '1802FF00', '1803FF00', '18FF00']) {
-      test('$cmd aceito no nivel ler so para Airbag', () {
-        expect(lock.checkCommand(commandHex: cmd, level: DiagnosticLevel.ler, ecuId: 'Airbag').allowed, isTrue);
-        expect(lock.checkCommand(commandHex: cmd, level: DiagnosticLevel.ler, ecuId: 'Motor').allowed, isFalse);
-      });
-    }
-  });
-
   group('reset de aprendizados do motor (11FF) - so para a central Motor', () {
     test('aceito no nivel aprender para Motor', () {
       final decision = lock.checkCommand(commandHex: '11FF', level: DiagnosticLevel.aprender, ecuId: 'Motor');

@@ -4,7 +4,6 @@ import '../app_theme.dart';
 import '../catalog/catalog.dart';
 import '../services/diagnostic_models.dart';
 import '../services/diagnostic_service.dart';
-import 'airbag_dtc_probe_screen.dart';
 import 'eps_calibration_screen.dart';
 import 'motor_live_data_screen.dart';
 import 'report_screen.dart';
@@ -221,16 +220,6 @@ class _DtcReadingScreenState extends State<DtcReadingScreen> {
             onPressed: _executandoAcao ? null : _resetarAprendizadosMotor,
             icon: const Icon(Icons.restart_alt),
             label: const Text('Resetar todos os aprendizados do motor'),
-          ),
-        ],
-        if (widget.central.id == 'Airbag') ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => AirbagDtcProbeScreen(service: widget.service)),
-            ),
-            icon: const Icon(Icons.science_outlined),
-            label: const Text('Testar comandos alternativos de leitura (experimental)'),
           ),
         ],
         if (_executandoAcao) const Padding(

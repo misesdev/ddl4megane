@@ -58,23 +58,6 @@ const Map<String, Map<String, DiagnosticLevel>> kEcuScopedCommands = {
     '2102': DiagnosticLevel.ler, // Synthese etat UCE (resumo rapido, so leitura)
     '21A2': DiagnosticLevel.ler, // Telegramme de crash 1 (so leitura)
     '21A3': DiagnosticLevel.ler, // Telegramme de crash 2 (so leitura)
-    // EXPERIMENTAL - nao confirmados para esta central ainda. O pedido
-    // generico `17 FF 00` (ReadStatusOfDiagnosticTroubleCodes) usado nas
-    // outras 6 centrais devolve `7F 17 11` (servico nao suportado) so no
-    // Airbag - conferido byte a byte contra a referencia do DDT4ALL
-    // (ACU4_X84_MK2.json e ACU4_B_C_X84.json: as duas so definem 17FF00,
-    // sem alternativa). Estes candidatos vem de servicos KWP2000/ISO
-    // 14230-3 publicos e padronizados (nao exclusivos da Renault) para o
-    // mesmo proposito (ler codigos de falha), usados so pela tela de
-    // diagnostico experimental (AirbagDtcProbeScreen) ate confirmar qual
-    // (se algum) esta central realmente aceita. So leitura, nenhum deles
-    // grava nada. Depois de confirmado, isto deve virar a implementacao
-    // definitiva (ver docs/protocolo.md, secao 14) e esta lista some.
-    '13': DiagnosticLevel.ler, // ReadDiagnosticTroubleCodes (0x13), sem parametro de grupo
-    '13FF00': DiagnosticLevel.ler, // ReadDiagnosticTroubleCodes (0x13), mesmo sentinela FF00 do 0x17/0x14 desta Renault
-    '1802FF00': DiagnosticLevel.ler, // ReadDiagnosticTroubleCodesByStatus (0x18): PID 02 "Stored DTC (KWP2000)", grupo FF=todos
-    '1803FF00': DiagnosticLevel.ler, // ReadDiagnosticTroubleCodesByStatus (0x18): PID 03 "Supported DTC (KWP2000)", grupo FF=todos
-    '18FF00': DiagnosticLevel.ler, // ReadDiagnosticTroubleCodesByStatus (0x18), formato curto (mesmo padrao do 17FF00)
   },
   'AbsEsp': {
     '2104': DiagnosticLevel.ler, // SpeedsFrame (velocidade de cada roda, so leitura)

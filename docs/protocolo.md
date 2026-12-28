@@ -537,33 +537,6 @@ Teste real no carro (log colado pelo usuario) mostrou 3 problemas:
    (nao documentada em nenhuma fonte disponivel), nao um comando errado
    da nossa parte. Nao ha fix de codigo a fazer aqui sem inventar um
    comando sem fonte, o que vai contra a regra do projeto.
-
-   **Atualizacao 2:** o usuario confirmou que outra ferramenta consegue
-   ler os codigos desta central no mesmo carro - ou seja, nao e uma
-   limitacao de hardware, so o comando certo ainda nao foi confirmado
-   pra este app. Pesquisa em fontes publicas (nao especificas da
-   Renault) encontrou a enum completa de Service IDs do KWP2000/ISO
-   14230-3 confirmando que `0x13` (`ReadDiagnosticTroubleCodes`, o
-   servico "simples", sem filtro de status) e `0x18`
-   (`ReadDiagnosticTroubleCodesByStatus`, formato `[PID, grupo, 0x00]`,
-   PID `0x02`="Stored DTC (KWP2000)"/`0x03`="Supported DTC (KWP2000)")
-   sao servicos **diferentes** de `0x17` para o mesmo proposito -
-   fontes: enum `KwpCommand` do crate publico `automotive_diag`
-   (https://github.com/oxibus/automotive_diag,
-   `src/kwp2000/commands.rs`) e a biblioteca `ecu_diagnostics`
-   correspondente (https://github.com/rnd-ash/ecu_diagnostics). Como
-   nenhum dos dois tem fonte confirmada especificamente para o Airbag
-   desta central, foram adicionados so como candidatos EXPERIMENTAIS
-   (`kEcuScopedCommands['Airbag']` em `security_lock.dart`, nivel LER,
-   claramente comentados) e uma tela dedicada
-   (`AirbagDtcProbeScreen`, acessivel pelo botao "Testar comandos
-   alternativos de leitura (experimental)" na leitura de DTC do
-   Airbag) deixa o usuario testar cada um manualmente e comparar a
-   resposta bruta - `DiagnosticService.tryAirbagDtcReadCandidate()` /
-   `kAirbagDtcReadCandidates`. Assim que um candidato for confirmado
-   funcionando no carro, isto deve virar a implementacao definitiva
-   (substituir `_readDtcHex` so para esta central) e a lista
-   experimental sai.
 3. **O log automatico ia parar na pasta "Documentos" redirecionada para
    o OneDrive pelo Windows**, sincronizando o arquivo para a nuvem sem
    o usuario pedir. Corrigido: `resolveWritableDirectory()`
